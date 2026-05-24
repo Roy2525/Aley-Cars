@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FleetMe — האפליקציה שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+:root {
+  --blue: #1a56db; --blue-light: #e8f0fe; --blue-dark: #1039a0;
+  --green: #0f9d58; --green-light: #e6f4ea;
+  --amber: #f59e0b; --amber-light: #fef3c7;
+  --red: #dc2626; --red-light: #fee2e2;
+  --purple: #7c3aed; --purple-light: #f3e8ff;
+  --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0;
+  --gray-400: #94a3b8; --gray-600: #475569; --gray-800: #1e293b;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --radius: 12px; --radius-sm: 8px;
+  --font: 'Heebo', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font); background: var(--gray-50); color: var(--gray-800); min-height: 100vh; direction: rtl; }
+button { font-family: var(--font); cursor: pointer; }
+input, select, textarea { font-family: var(--font); }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; position: relative; overflow-x: hidden; }
+.screen { display: none; flex-direction: column; min-height: 100vh; animation: fadeIn 0.2s ease; }
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 16px 20px 14px; border-bottom: 1px solid var(--gray-100); background: #fff; position: sticky; top: 0; z-index: 10; }
+.topbar h2 { font-size: 17px; font-weight: 600; color: var(--gray-800); flex: 1; }
+.back-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--gray-200); background: none; display: flex; align-items: center; justify-content: center; color: var(--gray-600); font-size: 18px; }
+.back-btn:hover { background: var(--gray-100); }
+.content { flex: 1; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.welcome-bg { background: linear-gradient(160deg, #0f2e6e 0%, #1a56db 100%); padding: 52px 28px 40px; text-align: center; }
+.welcome-bg .logo { width: 72px; height: 72px; border-radius: 22px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 1px solid rgba(255,255,255,0.25); }
+.welcome-bg .logo i { font-size: 36px; color: #fff; }
+.welcome-bg h1 { font-size: 28px; font-weight: 600; color: #fff; margin-bottom: 8px; letter-spacing: -0.5px; }
+.welcome-bg p { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+.welcome-actions { padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+.btn { width: 100%; padding: 14px 20px; border-radius: var(--radius); font-size: 15px; font-weight: 500; border: none; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-outline { background: none; color: var(--blue); border: 1.5px solid var(--blue); }
+.btn-outline:hover { background: var(--blue-light); }
+.btn-ghost { background: none; color: var(--gray-600); border: 1px solid var(--gray-200); font-size: 14px; padding: 10px; }
+.btn-ghost:hover { background: var(--gray-100); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #0b8a4d; }
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: var(--radius-sm); width: auto; }
+.steps { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 16px 0 4px; }
+.step-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--gray-200); transition: all 0.3s; }
+.step-dot.active { width: 24px; background: var(--blue); }
+.step-dot.done { background: var(--green); }
+.step-label { font-size: 13px; color: var(--gray-400); text-align: center; margin-bottom: 20px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-600); margin-bottom: 6px; }
+.field input, .field select, .field textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 15px; background: #fff; color: var(--gray-800); transition: border-color 0.15s; outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light); }
+.field input[dir="ltr"] { text-align: left; }
+.field .hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+.field-row { display: flex; gap: 10px; }
+.field-row .field { flex: 1; }
+.upload-zone { border: 2px dashed var(--gray-200); border-radius: var(--radius); padding: 24px 16px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--gray-50); position: relative; overflow: hidden; margin-bottom: 14px; }
+.upload-zone:hover { border-color: var(--blue); background: var(--blue-light); }
+.upload-zone.done { border-color: var(--green); background: var(--green-light); border-style: solid; }
+.upload-zone i { font-size: 32px; color: var(--gray-400); display: block; margin-bottom: 8px; }
+.upload-zone.done i { color: var(--green); }
+.upload-zone p { font-size: 14px; color: var(--gray-600); }
+.upload-zone.done p { color: var(--green); font-weight: 500; }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.otp-wrap { direction: ltr; display: flex; gap: 8px; justify-content: center; margin: 24px 0; }
+.otp-wrap input { width: 46px; height: 54px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 22px; font-weight: 600; text-align: center; color: var(--gray-800); }
+.otp-wrap input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light); outline: none; }
+.tab-row { display: flex; border-bottom: 1px solid var(--gray-100); overflow-x: auto; }
+.tab-btn { flex: 1; min-width: 64px; padding: 10px 4px; font-size: 11px; font-weight: 500; color: var(--gray-400); background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; white-space: nowrap; }
+.tab-btn i { font-size: 17px; display: block; margin-bottom: 2px; }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-pane { display: none; flex: 1; flex-direction: column; }
+.tab-pane.active { display: flex; flex-direction: column; }
+.card { background: #fff; border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+.card-title { font-size: 14px; font-weight: 600; color: var(--gray-800); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.card-title i { font-size: 18px; color: var(--blue); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card { background: var(--gray-50); border-radius: var(--radius-sm); padding: 14px; border: 1px solid var(--gray-100); }
+.stat-card .s-label { font-size: 11px; font-weight: 500; color: var(--gray-400); margin-bottom: 6px; }
+.stat-card .s-value { font-size: 22px; font-weight: 600; color: var(--gray-800); line-height: 1; }
+.stat-card .s-sub { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+.stat-card.warn .s-value { color: var(--amber); }
+.stat-card.danger .s-value { color: var(--red); }
+.stat-card.ok .s-value { color: var(--green); }
+.stat-card.accent { background: var(--blue); }
+.stat-card.accent .s-label, .stat-card.accent .s-sub { color: rgba(255,255,255,0.8); }
+.stat-card.accent .s-value { color: #fff; }
+.stat-card.green-accent { background: var(--green); }
+.stat-card.green-accent .s-label, .stat-card.green-accent .s-sub { color: rgba(255,255,255,0.85); }
+.stat-card.green-accent .s-value { color: #fff; }
+.alert { border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+.alert i { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.alert .a-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.alert .a-sub { font-size: 12px; opacity: 0.85; }
+.alert.warn { background: var(--amber-light); border: 1px solid #fcd34d; color: #78350f; }
+.alert.danger { background: var(--red-light); border: 1px solid #fca5a5; color: #7f1d1d; }
+.alert.ok { background: var(--green-light); border: 1px solid #86efac; color: #14532d; }
+.alert.info { background: var(--blue-light); border: 1px solid #93c5fd; color: #1e3a8a; }
+.alert.purple { background: var(--purple-light); border: 1px solid #d8b4fe; color: #5b21b6; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge.green { background: var(--green-light); color: #14532d; }
+.badge.amber { background: var(--amber-light); color: #78350f; }
+.badge.red { background: var(--red-light); color: #7f1d1d; }
+.badge.blue { background: var(--blue-light); color: #1e3a8a; }
+.badge.gray { background: var(--gray-100); color: var(--gray-600); }
+.data-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+.data-row:last-child { border-bottom: none; }
+.data-row .dr-key { font-size: 13px; color: var(--gray-400); display: flex; align-items: center; gap: 6px; }
+.data-row .dr-key i { font-size: 15px; }
+.data-row .dr-val { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+.section-title { font-size: 12px; font-weight: 600; color: var(--gray-400); margin-bottom: 12px; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
+.divider { height: 1px; background: var(--gray-100); margin: 16px 0; }
+.list-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-100); }
+.list-item:last-child { border-bottom: none; }
+.list-item .li-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.list-item .li-icon i { font-size: 20px; color: var(--blue); }
+.list-item .li-icon.green { background: var(--green-light); } .list-item .li-icon.green i { color: var(--green); }
+.list-item .li-icon.amber { background: var(--amber-light); } .list-item .li-icon.amber i { color: var(--amber); }
+.list-item .li-icon.purple { background: var(--purple-light); } .list-item .li-icon.purple i { color: var(--purple); }
+.list-item .li-body { flex: 1; }
+.list-item .li-title { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+.list-item .li-meta { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.list-item .li-amount { font-size: 14px; font-weight: 600; }
+.li-amount.pos { color: var(--green); } .li-amount.neg { color: var(--red); }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+.modal-overlay.active { display: flex; animation: fadeIn 0.2s; }
+.modal { background: #fff; border-radius: 20px 20px 0 0; padding: 24px 20px 32px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; }
+.modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
+.processing { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.92); z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.processing.active { display: flex; }
+.spinner { width: 44px; height: 44px; border: 3px solid var(--gray-200); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.processing p { font-size: 15px; color: var(--gray-600); font-weight: 500; }
+.admin-header { background: linear-gradient(135deg, #0f2e6e, #1a56db); padding: 20px; }
+.admin-header h2 { color: #fff; font-size: 18px; font-weight: 600; }
+.admin-header p { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 4px; }
+.link-box { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.link-box span { flex: 1; font-size: 13px; color: var(--blue); font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
+#toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--gray-800); color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 14px; opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.big-num { font-size: 36px; font-weight: 700; color: var(--gray-800); line-height: 1; }
+.timer-display { text-align: center; padding: 24px; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 16px; }
+.timer-display .t-time { font-size: 42px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.timer-display .t-label { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+.seg-toggle { display: flex; background: var(--gray-100); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 16px; }
+.seg-toggle button { flex: 1; padding: 8px; border: none; background: none; font-size: 13px; font-weight: 500; color: var(--gray-600); border-radius: 6px; }
+.seg-toggle button.active { background: #fff; color: var(--blue); box-shadow: var(--shadow-sm); }
+.info-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--blue-light); color: var(--blue-dark); border-radius: 20px; font-size: 13px; font-weight: 500; margin: 2px; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spec-item { background: var(--gray-50); border-radius: var(--radius-sm); padding: 12px; border: 1px solid var(--gray-100); }
+.spec-item .sp-label { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.spec-item .sp-val { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+.empty-state { text-align: center; padding: 32px 20px; color: var(--gray-400); }
+.empty-state i { font-size: 40px; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- WELCOME -->
+<div id="s-welcome" class="screen active">
+  <div class="welcome-bg">
+    <div class="logo"><i class="ti ti-car"></i></div>
+    <h1>FleetMe</h1>
+    <p>האפליקציה האישית שלך בעבודה<br>רכב, שעות, שכר ומכירות — במקום אחד</p>
+  </div>
+  <div class="welcome-actions">
+    <button class="btn btn-primary" onclick="show('s-reg1')"><i class="ti ti-user-plus"></i> הרשמה כעובד חדש</button>
+    <button class="btn btn-outline" onclick="show('s-login')"><i class="ti ti-login"></i> כניסה לחשבון קיים</button>
+  </div>
+</div>
+
+<!-- REG STEP 1 -->
+<div id="s-reg1" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="show('s-welcome')"><i class="ti ti-arrow-right"></i></button><h2>הרשמה</h2></div>
+  <div class="content">
+    <div class="steps"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+    <p class="step-label">שלב 1 מתוך 4 — פרטים אישיים</p>
+    <div class="field"><label>שם פרטי</label><input type="text" id="r-fname" placeholder="ישראל"></div>
+    <div class="field"><label>שם משפחה</label><input type="text" id="r-lname" placeholder="ישראלי"></div>
+    <div class="field"><label>מספר טלפון</label><input type="tel" id="r-phone" placeholder="050-0000000" dir="ltr"></div>
+    <div class="field"><label>אימייל</label><input type="email" id="r-email" placeholder="name@company.co.il" dir="ltr"></div>
+    <div class="field-row">
+      <div class="field"><label>שכר לשעה (₪)</label><input type="number" id="r-wage" placeholder="50" dir="ltr"></div>
+      <div class="field"><label>עמלת מכירה (%)</label><input type="number" id="r-commission" placeholder="5" dir="ltr"></div>
+    </div>
+    <button class="btn btn-primary" onclick="regStep1()">המשך</button>
+  </div>
+</div>
+
+<!-- REG STEP 2 -->
+<div id="s-reg2" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="show('s-reg1')"><i class="ti ti-arrow-right"></i></button><h2>הרשמה</h2></div>
+  <div class="content">
+    <div class="steps"><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+    <p class="step-label">שלב 2 מתוך 4 — נתוני הרכב</p>
+    <div class="alert info"><i class="ti ti-info-circle"></i><div><div class="a-title">שני פרטים בלבד</div><div class="a-sub">שאר פרטי הרכב יישלפו מהמסמכים שתעלה בשלב הבא</div></div></div>
+    <div class="field"><label>קילומטראז נוכחי</label><input type="number" id="r-km" placeholder="47000" dir="ltr" inputmode="numeric"><div class="hint">קרא מהמד בלוח המחוונים</div></div>
+    <div class="field"><label>תאריך טיפול אחרון</label><input type="date" id="r-last-service"></div>
+    <div class="field"><label>ק"מ בטיפול האחרון</label><input type="number" id="r-service-km" placeholder="40000" dir="ltr" inputmode="numeric"></div>
+    <button class="btn btn-primary" onclick="regStep2()">המשך</button>
+  </div>
+</div>
+
+<!-- REG STEP 3 -->
+<div id="s-reg3" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="show('s-reg2')"><i class="ti ti-arrow-right"></i></button><h2>העלאת מסמכים</h2></div>
+  <div class="content">
+    <div class="steps"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+    <p class="step-label">שלב 3 מתוך 4 — צלם או העלה</p>
+    <div class="alert purple"><i class="ti ti-scan"></i><div><div class="a-title">שאיבת פרטים מהמסמך</div><div class="a-sub">אחרי הצילום תתבקש לאשר את הפרטים שזוהו</div></div></div>
+    <div class="section-title">רישיון רכב <span style="color:var(--red)">*</span></div>
+    <div class="upload-zone" id="uz-reg" onclick="trig('uf-reg')"><input type="file" id="uf-reg" accept="image/*,application/pdf" capture="environment" onchange="handleUpload('uf-reg','uz-reg','reg')"><i class="ti ti-camera-plus"></i><p>צלם או העלה רישיון רכב</p></div>
+    <div class="section-title">ביטוח חובה <span style="color:var(--red)">*</span></div>
+    <div class="upload-zone" id="uz-chova" onclick="trig('uf-chova')"><input type="file" id="uf-chova" accept="image/*,application/pdf" capture="environment" onchange="handleUpload('uf-chova','uz-chova','chova')"><i class="ti ti-shield-check"></i><p>צלם או העלה ביטוח חובה</p></div>
+    <div class="section-title">ביטוח מקיף <span style="color:var(--gray-400);font-weight:400">(אופציונלי)</span></div>
+    <div class="upload-zone" id="uz-makif" onclick="trig('uf-makif')"><input type="file" id="uf-makif" accept="image/*,application/pdf" capture="environment" onchange="handleUpload('uf-makif','uz-makif','makif')"><i class="ti ti-shield"></i><p>צלם או העלה ביטוח מקיף</p></div>
+    <button class="btn btn-primary" onclick="regStep3()">המשך לאימות</button>
+  </div>
+</div>
+
+<!-- REG STEP 4 OTP -->
+<div id="s-reg4" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="show('s-reg3')"><i class="ti ti-arrow-right"></i></button><h2>אימות זהות</h2></div>
+  <div class="content">
+    <div class="steps"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div></div>
+    <p class="step-label">שלב 4 מתוך 4 — קוד אימות</p>
+    <div style="text-align:center;margin-bottom:24px"><i class="ti ti-device-mobile-message" style="font-size:48px;color:var(--blue);display:block;margin-bottom:12px"></i><p style="font-size:15px;font-weight:500;margin-bottom:6px">שלחנו קוד SMS</p><p style="font-size:14px;color:var(--gray-400)">למספר <span id="otp-phone" style="font-weight:600;color:var(--gray-800)"></span></p></div>
+    <div class="otp-wrap"><input type="tel" maxlength="1" inputmode="numeric" id="o1" oninput="otpNav(this,'','o2')"><input type="tel" maxlength="1" inputmode="numeric" id="o2" oninput="otpNav(this,'o1','o3')"><input type="tel" maxlength="1" inputmode="numeric" id="o3" oninput="otpNav(this,'o2','o4')"><input type="tel" maxlength="1" inputmode="numeric" id="o4" oninput="otpNav(this,'o3','o5')"><input type="tel" maxlength="1" inputmode="numeric" id="o5" oninput="otpNav(this,'o4','o6')"><input type="tel" maxlength="1" inputmode="numeric" id="o6" oninput="otpNav(this,'o5','')"></div>
+    <button class="btn btn-primary" onclick="verifyOTP()">אמת וסיים</button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="toast('קוד חדש נשלח')">שלח קוד מחדש</button>
+    <div class="alert info" style="margin-top:20px"><i class="ti ti-lock"></i><div><div class="a-title">לצורך הדגמה</div><div class="a-sub">הכנס כל 6 ספרות להמשך</div></div></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="s-login" class="screen">
+  <div class="topbar"><button class="back-btn" onclick="show('s-welcome')"><i class="ti ti-arrow-right"></i></button><h2>כניסה</h2></div>
+  <div class="content" style="padding-top:32px">
+    <div style="text-align:center;margin-bottom:32px"><i class="ti ti-device-mobile" style="font-size:52px;color:var(--blue);display:block;margin-bottom:12px"></i><p style="font-size:16px;font-weight:500">כניסה עם SMS</p></div>
+    <div class="field"><label>מספר טלפון</label><input type="tel" id="l-phone" placeholder="050-0000000" dir="ltr"></div>
+    <button class="btn btn-primary" onclick="sendLoginOTP()">שלח קוד SMS</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="s-main" class="screen">
+  <div class="topbar" style="padding-bottom:0;flex-direction:column;gap:0;align-items:stretch">
+    <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px">
+      <div class="avatar" id="main-avatar">יי</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:600" id="main-name">ישראל ישראלי</div><div style="font-size:12px;color:var(--gray-400)" id="main-car">טויוטה קורולה</div></div>
+      <button class="back-btn" onclick="logout()"><i class="ti ti-logout"></i></button>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="mt-home" onclick="mainTab('home')"><i class="ti ti-home"></i>בית</button>
+      <button class="tab-btn" id="mt-hours" onclick="mainTab('hours')"><i class="ti ti-clock"></i>שעות</button>
+      <button class="tab-btn" id="mt-pay" onclick="mainTab('pay')"><i class="ti ti-wallet"></i>שכר</button>
+      <button class="tab-btn" id="mt-sales" onclick="mainTab('sales')"><i class="ti ti-shopping-cart"></i>מכירות</button>
+      <button class="tab-btn" id="mt-car" onclick="mainTab('car')"><i class="ti ti-car"></i>רכב</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="tc-home" class="tab-pane active" style="padding:20px;overflow-y:auto">
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="s-label">שכר החודש (משוער)</div><div class="s-value" id="h-salary">₪0</div><div class="s-sub" id="h-salary-sub">0 שעות</div></div>
+      <div class="stat-card green-accent"><div class="s-label">מכירות החודש</div><div class="s-value" id="h-sales">₪0</div><div class="s-sub" id="h-sales-sub">0 עסקאות</div></div>
+      <div class="stat-card" id="h-km-card"><div class="s-label">ק"מ נוכחי</div><div class="s-value" id="h-km">—</div><div class="s-sub">ברכב</div></div>
+      <div class="stat-card warn" id="h-service-card"><div class="s-label">לטיפול הבא</div><div class="s-value" id="h-service">—</div><div class="s-sub">ק"מ נותרו</div></div>
+    </div>
+    <div class="section-title">התראות</div>
+    <div id="home-alerts"></div>
+    <div class="section-title" style="margin-top:8px">פעולות מהירות</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn btn-outline" onclick="mainTab('hours')"><i class="ti ti-clock-play"></i> רישום שעות</button>
+      <button class="btn btn-outline" onclick="openSaleModal()"><i class="ti ti-plus"></i> מכירה חדשה</button>
+    </div>
+  </div>
+
+  <!-- HOURS -->
+  <div id="tc-hours" class="tab-pane" style="padding:20px;overflow-y:auto">
+    <div class="seg-toggle">
+      <button id="hr-timer-btn" class="active" onclick="hoursMode('timer')">טיימר חי</button>
+      <button id="hr-manual-btn" onclick="hoursMode('manual')">הזנה ידנית</button>
+    </div>
+    <div id="hr-timer-mode">
+      <div class="timer-display"><div class="t-time" id="timer-clock">00:00:00</div><div class="t-label" id="timer-status">לא בעבודה</div></div>
+      <button class="btn btn-primary" id="timer-toggle" onclick="toggleTimer()"><i class="ti ti-player-play"></i> התחל משמרת</button>
+    </div>
+    <div id="hr-manual-mode" style="display:none">
+      <div class="field"><label>תאריך</label><input type="date" id="hm-date"></div>
+      <div class="field-row">
+        <div class="field"><label>שעת כניסה</label><input type="time" id="hm-start"></div>
+        <div class="field"><label>שעת יציאה</label><input type="time" id="hm-end"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addManualHours()">הוסף משמרת</button>
+    </div>
+    <div class="section-title" style="margin-top:20px">משמרות החודש <span id="hr-total-badge" class="badge blue">0 שעות</span></div>
+    <div id="hours-list"></div>
+  </div>
+
+  <!-- PAY -->
+  <div id="tc-pay" class="tab-pane" style="padding:20px;overflow-y:auto">
+    <div class="card" style="background:linear-gradient(135deg,#1a56db,#1039a0);border:none">
+      <div style="color:rgba(255,255,255,0.8);font-size:13px;margin-bottom:6px">סה"כ צפוי החודש</div>
+      <div class="big-num" style="color:#fff" id="pay-total">₪0</div>
+      <div style="display:flex;gap:16px;margin-top:16px">
+        <div><div style="color:rgba(255,255,255,0.7);font-size:11px">בסיס שעות</div><div style="color:#fff;font-size:16px;font-weight:600" id="pay-base">₪0</div></div>
+        <div><div style="color:rgba(255,255,255,0.7);font-size:11px">עמלות</div><div style="color:#fff;font-size:16px;font-weight:600" id="pay-commission">₪0</div></div>
+      </div>
+    </div>
+    <div class="section-title">פירוט</div>
+    <div class="card">
+      <div class="data-row"><span class="dr-key"><i class="ti ti-clock"></i> שעות עבודה</span><span class="dr-val" id="pay-hours-detail">0 שעות</span></div>
+      <div class="data-row"><span class="dr-key"><i class="ti ti-coin"></i> שכר לשעה</span><span class="dr-val" id="pay-wage-detail">₪0</span></div>
+      <div class="data-row"><span class="dr-key"><i class="ti ti-cash"></i> שכר בסיס</span><span class="dr-val" id="pay-base-detail">₪0</span></div>
+      <div class="data-row"><span class="dr-key"><i class="ti ti-shopping-cart"></i> סך מכירות</span><span class="dr-val" id="pay-sales-detail">₪0</span></div>
+      <div class="data-row"><span class="dr-key"><i class="ti ti-percentage"></i> עמלה</span><span class="dr-val" id="pay-comm-detail">0%</span></div>
+      <div class="data-row"><span class="dr-key"><i class="ti ti-receipt"></i> הכנסת עמלות</span><span class="dr-val" id="pay-comm-total">₪0</span></div>
+    </div>
+    <div class="section-title">הגדרות שכר</div>
+    <div class="card">
+      <div class="field-row">
+        <div class="field" style="margin:0"><label>שכר לשעה (₪)</label><input type="number" id="set-wage" dir="ltr" onchange="updateWageSettings()"></div>
+        <div class="field" style="margin:0"><label>עמלה (%)</label><input type="number" id="set-commission" dir="ltr" onchange="updateWageSettings()"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES -->
+  <div id="tc-sales" class="tab-pane" style="padding:20px;overflow-y:auto">
+    <div class="stat-grid">
+      <div class="stat-card green-accent"><div class="s-label">סך מכירות</div><div class="s-value" id="sl-total">₪0</div><div class="s-sub" id="sl-count">0 עסקאות</div></div>
+      <div class="stat-card"><div class="s-label">רווח נקי</div><div class="s-value" id="sl-profit">₪0</div><div class="s-sub">אחרי עלויות</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="openSaleModal()"><i class="ti ti-plus"></i> הוסף מכירה</button>
+    <div class="section-title" style="margin-top:20px">מכירות אחרונות</div>
+    <div id="sales-list"></div>
+  </div>
+
+  <!-- CAR -->
+  <div id="tc-car" class="tab-pane" style="padding:20px;overflow-y:auto">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-car"></i> <span id="car-title">הרכב שלי</span></div>
+      <div class="spec-grid">
+        <div class="spec-item"><div class="sp-label"><i class="ti ti-license"></i> מספר רכב</div><div class="sp-val" id="cs-plate">—</div></div>
+        <div class="spec-item"><div class="sp-label"><i class="ti ti-calendar"></i> שנה</div><div class="sp-val" id="cs-year">—</div></div>
+        <div class="spec-item"><div class="sp-label"><i class="ti ti-engine"></i> מנוע</div><div class="sp-val" id="cs-engine">—</div></div>
+        <div class="spec-item"><div class="sp-label"><i class="ti ti-gauge"></i> ק"מ</div><div class="sp-val" id="cs-km">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-droplet"></i> מפרט שמן מומלץ</div>
+      <div id="oil-info"></div>
+    </div>
+    <div class="section-title">עדכון קילומטראז</div>
+    <div class="card">
+      <div class="field-row" style="align-items:flex-end">
+        <div class="field" style="margin:0;flex:1"><label>ק"מ נוכחי</label><input type="number" id="car-km-input" dir="ltr" inputmode="numeric"></div>
+        <button class="btn btn-primary" style="width:auto;padding:12px 18px" onclick="updateKm()">עדכן</button>
+      </div>
+    </div>
+    <div class="section-title">מסמכים ותפוגות</div>
+    <div id="car-docs"></div>
+    <div class="section-title">היסטוריית טיפולים <button class="btn btn-sm btn-outline" onclick="openServiceModal()" style="font-size:12px"><i class="ti ti-plus" style="font-size:13px"></i> חדש</button></div>
+    <div id="car-services"></div>
+  </div>
+</div>
+
+<!-- DOC CONFIRM MODAL -->
+<div class="modal-overlay" id="modal-confirm-doc">
+  <div class="modal">
+    <h3><i class="ti ti-scan" style="color:var(--purple)"></i> אשר פרטים שזוהו</h3>
+    <p style="font-size:13px;color:var(--gray-400);margin-bottom:16px">זיהינו את הפרטים הבאים מהמסמך. בדוק ותקן אם צריך:</p>
+    <div id="confirm-fields"></div>
+    <button class="btn btn-primary" onclick="confirmDocData()">אשר ושמור</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal('modal-confirm-doc')">ביטול</button>
+  </div>
+</div>
+
+<!-- SALE MODAL -->
+<div class="modal-overlay" id="modal-sale">
+  <div class="modal">
+    <h3>מכירה חדשה</h3>
+    <div class="field"><label>תיאור</label><input type="text" id="sl-desc" placeholder="לקוח / מוצר"></div>
+    <div class="field"><label>סכום מכירה (₪)</label><input type="number" id="sl-amount" dir="ltr" inputmode="numeric"></div>
+    <div class="field"><label>עלות / הוצאות (₪)</label><input type="number" id="sl-cost" dir="ltr" inputmode="numeric" placeholder="0"><div class="hint">עלות סחורה, נסיעות וכו׳ — לחישוב רווח נקי</div></div>
+    <div class="field"><label>תאריך</label><input type="date" id="sl-date"></div>
+    <button class="btn btn-primary" onclick="saveSale()">שמור מכירה</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal('modal-sale')">ביטול</button>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="modal-overlay" id="modal-service">
+  <div class="modal">
+    <h3>דיווח טיפול</h3>
+    <div class="field"><label>סוג טיפול</label><select id="ms-type"><option>טיפול שמן ומסננים</option><option>טסט שנתי</option><option>החלפת גלגלים</option><option>בלמים</option><option>מצבר</option><option>אחר</option></select></div>
+    <div class="field"><label>תאריך</label><input type="date" id="ms-date"></div>
+    <div class="field"><label>ק"מ בביצוע</label><input type="number" id="ms-km" dir="ltr" inputmode="numeric"></div>
+    <div class="field"><label>עלות (₪)</label><input type="number" id="ms-cost" dir="ltr" inputmode="numeric" placeholder="0"></div>
+    <button class="btn btn-primary" onclick="saveService()">שמור</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal('modal-service')">ביטול</button>
+  </div>
+</div>
+
+<div class="processing" id="processing"><div class="spinner"></div><p id="processing-msg">מעבד...</p></div>
+<div id="toast"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'fleetme_emp_v2';
+function loadState(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}; } catch { return {}; } }
+function saveState(s){ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+
+// Oil knowledge base by make/model — built-in, no live search needed
+const OIL_DB = {
+  'טויוטה': { oil:'0W-20 סינתטי מלא', capacity:'4.2 ליטר', interval:'10,000 ק"מ / שנה', filter:'מקורי טויוטה 90915-YZZD1' },
+  'יונדאי': { oil:'5W-30 סינתטי', capacity:'3.6 ליטר', interval:'15,000 ק"מ / שנה', filter:'מקורי יונדאי 26300-35505' },
+  'קיה': { oil:'5W-30 סינתטי', capacity:'3.6 ליטר', interval:'15,000 ק"מ / שנה', filter:'מקורי קיה 26300-35530' },
+  'מזדה': { oil:'0W-20 סינתטי מלא', capacity:'4.5 ליטר', interval:'10,000 ק"מ / שנה', filter:'מקורי מזדה PE01-14-302' },
+  'סקודה': { oil:'5W-30 VW 504.00', capacity:'4.3 ליטר', interval:'15,000 ק"מ / שנה', filter:'מאהלה OC 593' },
+  'פולקסווגן': { oil:'5W-30 VW 504.00', capacity:'4.3 ליטר', interval:'15,000 ק"מ / שנה', filter:'מאהלה OC 593' },
+  'פורד': { oil:'5W-30 סינתטי', capacity:'4.3 ליטר', interval:'15,000 ק"מ / שנה', filter:'מקורי פורד' },
+  'שברולט': { oil:'5W-30 dexos1', capacity:'4.7 ליטר', interval:'12,000 ק"מ / שנה', filter:'AC Delco PF63' },
+  'רנו': { oil:'5W-30 RN0700 סינתטי', capacity:'4.8 ליטר', interval:'15,000 ק"מ / שנה', filter:'מקורי רנו 152089599R' },
+};
+const DEFAULT_OIL = { oil:'5W-30 סינתטי', capacity:'~4 ליטר', interval:'10,000–15,000 ק"מ', filter:'לפי דגם — בדוק במוסך' };
+
+let regData = {}, pendingDoc = null;
+let timerInterval = null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); const el=document.getElementById(id); if(el) el.classList.add('active'); window.scrollTo(0,0); }
+function mainTab(t){ ['home','hours','pay','sales','car'].forEach(x=>{ document.getElementById('mt-'+x).classList.toggle('active',x===t); document.getElementById('tc-'+x).classList.toggle('active',x===t); }); if(t==='home')renderHome(); if(t==='hours')renderHours(); if(t==='pay')renderPay(); if(t==='sales')renderSales(); if(t==='car')renderCar(); }
+function logout(){ if(confirm('להתנתק?')){ const s=loadState(); delete s.currentUser; saveState(s); show('s-welcome'); } }
+
+// REGISTRATION
+function regStep1(){ const f=v('r-fname'),l=v('r-lname'),p=v('r-phone'); if(!f||!l||!p){toast('נא למלא שדות חובה');return;} if(p.replace(/\D/g,'').length<9){toast('טלפון לא תקין');return;} regData.fname=f;regData.lname=l;regData.phone=p;regData.email=v('r-email');regData.wage=parseFloat(v('r-wage'))||50;regData.commission=parseFloat(v('r-commission'))||0; show('s-reg2'); }
+function regStep2(){ const km=parseInt(v('r-km')); if(!km||km<1000){toast('קילומטראז לא תקין');return;} regData.km=km;regData.lastService=v('r-last-service');regData.serviceKm=parseInt(v('r-service-km'))||(km-7000); show('s-reg3'); }
+function regStep3(){ if(!regData.docs||!regData.docs.reg){toast('יש להעלות רישיון רכב');return;} if(!regData.docs.chova){toast('יש להעלות ביטוח חובה');return;} document.getElementById('otp-phone').textContent=regData.phone; show('s-reg4'); }
+
+function verifyOTP(){ const code=['o1','o2','o3','o4','o5','o6'].map(id=>v(id)).join(''); if(code.length<6){toast('הכנס 6 ספרות');return;} showProcessing('יוצר חשבון...'); setTimeout(()=>{ const s=loadState(); const uid='u_'+Date.now(); const d=regData.docExtracted||{}; s.currentUser=uid; s.users=s.users||{}; s.users[uid]={ id:uid,fname:regData.fname,lname:regData.lname,phone:regData.phone,email:regData.email, wage:regData.wage,commission:regData.commission, km:regData.km,lastService:regData.lastService,serviceKm:regData.serviceKm,nextServiceKm:regData.serviceKm+10000, plate:d.plate||'—',make:d.make||'טויוטה',model:d.model||'קורולה',year:d.year||'2022',color:d.color||'לבן',engine:d.engine||'1600cc בנזין', testExpiry:d.testExpiry||nextMonths(10),insExpiry:d.insExpiry||nextMonths(14),makifExpiry:d.makifExpiry||(regData.docs.makif?nextMonths(8):null), docs:regData.docs, kmHistory:[{date:today(),km:regData.km,delta:0}], serviceHistory:[{type:'טיפול שמן',date:regData.lastService||monthsAgo(6),km:regData.serviceKm,cost:0}], hours:[], sales:[] }; saveState(s); hideProcessing(); loadUser(uid); },1500); }
+
+function sendLoginOTP(){ const p=v('l-phone'); if(!p||p.replace(/\D/g,'').length<9){toast('טלפון לא תקין');return;} const s=loadState(); const found=Object.values(s.users||{}).find(u=>u.phone.replace(/\D/g,'')===p.replace(/\D/g,'')); document.getElementById('otp-phone').textContent=p; if(found){ s.currentUser=found.id; saveState(s); regData._login=found.id; } show('s-reg4'); }
+
+// FILE UPLOAD + EXTRACTION (demo: simulated, user confirms)
+function trig(id){ document.getElementById(id).click(); }
+function handleUpload(inputId,zoneId,docType){ const file=document.getElementById(inputId).files[0]; if(!file)return; showProcessing('קורא מסמך...'); setTimeout(()=>{ const extracted=extractDoc(docType); pendingDoc={type:docType,zoneId,file:{name:file.name,size:file.size},extracted}; hideProcessing(); showConfirmModal(docType,extracted); },1800); }
+
+function extractDoc(t){ if(t==='reg')return {plate:genPlate(),make:'טויוטה',model:'קורולה',year:'2022',color:'לבן',engine:'1600cc בנזין',testExpiry:nextMonths(10)}; if(t==='chova')return {insExpiry:nextMonths(14)}; if(t==='makif')return {makifExpiry:nextMonths(8)}; return {}; }
+
+const FIELD_LABELS={plate:'מספר רכב',make:'יצרן',model:'דגם',year:'שנת ייצור',color:'צבע',engine:'מנוע',testExpiry:'טסט בתוקף עד',insExpiry:'ביטוח חובה עד',makifExpiry:'ביטוח מקיף עד'};
+function showConfirmModal(docType,data){ const box=document.getElementById('confirm-fields'); box.innerHTML=Object.entries(data).map(([k,val])=>`<div class="field"><label>${FIELD_LABELS[k]||k}</label><input type="${k.includes('Expiry')?'date':'text'}" id="cf-${k}" value="${val}" ${k.includes('Expiry')?'':'dir="auto"'}></div>`).join(''); openModal('modal-confirm-doc'); }
+function confirmDocData(){ if(!pendingDoc)return; const data={}; Object.keys(pendingDoc.extracted).forEach(k=>{ const el=document.getElementById('cf-'+k); if(el)data[k]=el.value; }); regData.docs=regData.docs||{}; regData.docs[pendingDoc.type]={name:pendingDoc.file.name,uploaded:today()}; regData.docExtracted=regData.docExtracted||{}; Object.assign(regData.docExtracted,data); const zone=document.getElementById(pendingDoc.zoneId); zone.classList.add('done'); zone.innerHTML=`<i class="ti ti-circle-check"></i><p>${fileLabel(pendingDoc.type)} — אושר ✓</p>`; closeModal('modal-confirm-doc'); pendingDoc=null; toast('פרטים נשמרו ✓'); }
+function fileLabel(t){ return {reg:'רישיון רכב',chova:'ביטוח חובה',makif:'ביטוח מקיף'}[t]||t; }
+
+function otpNav(el,prev,next){ if(el.value.length>1)el.value=el.value.slice(-1); if(el.value&&next)document.getElementById(next).focus(); }
+
+// LOAD USER
+function loadUser(uid){ const s=loadState(); const u=s.users&&s.users[uid]; if(!u){show('s-welcome');return;} document.getElementById('main-avatar').textContent=(u.fname[0]+u.lname[0]); document.getElementById('main-name').textContent=u.fname+' '+u.lname; document.getElementById('main-car').textContent=u.make+' '+u.model+' • '+u.plate; mainTab('home'); show('s-main'); }
+function cu(){ const s=loadState(); return s.users&&s.currentUser?s.users[s.currentUser]:null; }
+function saveUser(u){ const s=loadState(); s.users[s.currentUser]=u; saveState(s); }
+
+// MONTH HELPERS
+function thisMonth(arr,dateKey){ const now=new Date(); return (arr||[]).filter(x=>{ const d=new Date(x[dateKey]); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }); }
+function monthHours(u){ return thisMonth(u.hours,'date').reduce((s,h)=>s+h.hours,0); }
+function monthSalesTotal(u){ return thisMonth(u.sales,'date').reduce((s,x)=>s+x.amount,0); }
+function monthSalesCount(u){ return thisMonth(u.sales,'date').length; }
+
+// HOME
+function renderHome(){ const u=cu(); if(!u)return; const hrs=monthHours(u); const base=hrs*u.wage; const salesT=monthSalesTotal(u); const comm=salesT*(u.commission/100); document.getElementById('h-salary').textContent='₪'+Math.round(base+comm).toLocaleString(); document.getElementById('h-salary-sub').textContent=hrs.toFixed(1)+' שעות'; document.getElementById('h-sales').textContent='₪'+Math.round(salesT).toLocaleString(); document.getElementById('h-sales-sub').textContent=monthSalesCount(u)+' עסקאות'; document.getElementById('h-km').textContent=u.km.toLocaleString(); const rem=u.nextServiceKm-u.km; document.getElementById('h-service').textContent=Math.abs(rem).toLocaleString(); document.getElementById('h-service-card').className='stat-card '+(rem<0?'danger':rem<2000?'warn':'ok');
+  const alerts=[]; if(rem<0)alerts.push(['danger','ti-alert-circle','טיפול שמן דחוף','חרגת ב-'+Math.abs(rem).toLocaleString()+' ק"מ']); else if(rem<2000)alerts.push(['warn','ti-alert-triangle','טיפול שמן בקרוב','נותרו '+rem.toLocaleString()+' ק"מ']); const insD=daysUntil(u.insExpiry); if(insD<0)alerts.push(['danger','ti-alert-circle','ביטוח חובה פג!','חדש מיד']); else if(insD<30)alerts.push(['warn','ti-alert-triangle','ביטוח חובה יפוג','בעוד '+insD+' ימים']); const testD=daysUntil(u.testExpiry); if(testD<0)alerts.push(['danger','ti-alert-circle','טסט פג!','בצע מיד']); else if(testD<30)alerts.push(['warn','ti-alert-triangle','טסט מתקרב','בעוד '+testD+' ימים']); if(alerts.length===0)alerts.push(['ok','ti-circle-check','הכל תקין','אין התראות']); document.getElementById('home-alerts').innerHTML=alerts.map(([c,i,t,sub])=>`<div class="alert ${c}"><i class="ti ${i}"></i><div><div class="a-title">${t}</div><div class="a-sub">${sub}</div></div></div>`).join(''); }
+
+// HOURS
+function hoursMode(m){ document.getElementById('hr-timer-btn').classList.toggle('active',m==='timer'); document.getElementById('hr-manual-btn').classList.toggle('active',m==='manual'); document.getElementById('hr-timer-mode').style.display=m==='timer'?'block':'none'; document.getElementById('hr-manual-mode').style.display=m==='manual'?'block':'none'; }
+function toggleTimer(){ const s=loadState(); const u=s.users[s.currentUser]; if(u._shiftStart){ const start=new Date(u._shiftStart); const end=new Date(); const hours=(end-start)/3600000; u.hours=u.hours||[]; u.hours.unshift({date:today(),start:fmtTime(start),end:fmtTime(end),hours:Math.round(hours*100)/100}); delete u._shiftStart; saveUser(u); clearInterval(timerInterval); document.getElementById('timer-toggle').innerHTML='<i class="ti ti-player-play"></i> התחל משמרת'; document.getElementById('timer-status').textContent='לא בעבודה'; document.getElementById('timer-clock').textContent='00:00:00'; toast('משמרת נשמרה: '+hours.toFixed(2)+' שעות'); renderHours(); } else { u._shiftStart=new Date().toISOString(); saveUser(u); document.getElementById('timer-toggle').innerHTML='<i class="ti ti-player-stop"></i> סיים משמרת'; document.getElementById('timer-status').textContent='בעבודה...'; startTimerTick(); toast('משמרת התחילה'); } }
+function startTimerTick(){ clearInterval(timerInterval); timerInterval=setInterval(()=>{ const u=cu(); if(!u||!u._shiftStart){clearInterval(timerInterval);return;} const diff=new Date()-new Date(u._shiftStart); const h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000); document.getElementById('timer-clock').textContent=`${pad(h)}:${pad(m)}:${pad(sec)}`; },1000); }
+function addManualHours(){ const date=v('hm-date'),start=v('hm-start'),end=v('hm-end'); if(!date||!start||!end){toast('מלא את כל השדות');return;} const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number); let hours=(eh*60+em-sh*60-sm)/60; if(hours<0)hours+=24; if(hours<=0){toast('שעות לא תקינות');return;} const u=cu(); u.hours=u.hours||[]; u.hours.unshift({date,start,end,hours:Math.round(hours*100)/100}); saveUser(u); toast('משמרת נוספה ✓'); document.getElementById('hm-start').value='';document.getElementById('hm-end').value=''; renderHours(); }
+function renderHours(){ const u=cu(); if(!u)return; if(u._shiftStart){ document.getElementById('timer-toggle').innerHTML='<i class="ti ti-player-stop"></i> סיים משמרת'; document.getElementById('timer-status').textContent='בעבודה...'; startTimerTick(); } document.getElementById('hm-date').value=today(); const hrs=monthHours(u); document.getElementById('hr-total-badge').textContent=hrs.toFixed(1)+' שעות'; const list=thisMonth(u.hours,'date'); document.getElementById('hours-list').innerHTML=list.length===0?'<div class="empty-state"><i class="ti ti-clock-off"></i><p>אין משמרות החודש</p></div>':list.map((h,i)=>`<div class="list-item"><div class="li-icon"><i class="ti ti-clock"></i></div><div class="li-body"><div class="li-title">${formatDate(h.date)}</div><div class="li-meta">${h.start} – ${h.end}</div></div><div class="li-amount" style="color:var(--blue)">${h.hours} ש'</div></div>`).join(''); }
+
+// PAY
+function renderPay(){ const u=cu(); if(!u)return; document.getElementById('set-wage').value=u.wage; document.getElementById('set-commission').value=u.commission; const hrs=monthHours(u); const base=hrs*u.wage; const salesT=monthSalesTotal(u); const comm=salesT*(u.commission/100); document.getElementById('pay-total').textContent='₪'+Math.round(base+comm).toLocaleString(); document.getElementById('pay-base').textContent='₪'+Math.round(base).toLocaleString(); document.getElementById('pay-commission').textContent='₪'+Math.round(comm).toLocaleString(); document.getElementById('pay-hours-detail').textContent=hrs.toFixed(1)+' שעות'; document.getElementById('pay-wage-detail').textContent='₪'+u.wage; document.getElementById('pay-base-detail').textContent='₪'+Math.round(base).toLocaleString(); document.getElementById('pay-sales-detail').textContent='₪'+Math.round(salesT).toLocaleString(); document.getElementById('pay-comm-detail').textContent=u.commission+'%'; document.getElementById('pay-comm-total').textContent='₪'+Math.round(comm).toLocaleString(); }
+function updateWageSettings(){ const u=cu(); u.wage=parseFloat(v('set-wage'))||0; u.commission=parseFloat(v('set-commission'))||0; saveUser(u); renderPay(); toast('הגדרות עודכנו'); }
+
+// SALES
+function openSaleModal(){ document.getElementById('sl-date').value=today(); document.getElementById('sl-desc').value='';document.getElementById('sl-amount').value='';document.getElementById('sl-cost').value=''; openModal('modal-sale'); }
+function saveSale(){ const desc=v('sl-desc'),amount=parseFloat(v('sl-amount')),cost=parseFloat(v('sl-cost'))||0,date=v('sl-date'); if(!desc||!amount){toast('מלא תיאור וסכום');return;} const u=cu(); u.sales=u.sales||[]; u.sales.unshift({desc,amount,cost,date}); saveUser(u); closeModal('modal-sale'); toast('מכירה נשמרה ✓'); renderSales(); }
+function renderSales(){ const u=cu(); if(!u)return; const list=thisMonth(u.sales,'date'); const total=list.reduce((s,x)=>s+x.amount,0); const profit=list.reduce((s,x)=>s+(x.amount-x.cost),0); document.getElementById('sl-total').textContent='₪'+Math.round(total).toLocaleString(); document.getElementById('sl-count').textContent=list.length+' עסקאות'; document.getElementById('sl-profit').textContent='₪'+Math.round(profit).toLocaleString(); document.getElementById('sales-list').innerHTML=list.length===0?'<div class="empty-state"><i class="ti ti-shopping-cart-off"></i><p>אין מכירות החודש</p></div>':list.map(x=>{ const net=x.amount-x.cost; return `<div class="list-item"><div class="li-icon green"><i class="ti ti-shopping-bag"></i></div><div class="li-body"><div class="li-title">${x.desc}</div><div class="li-meta">${formatDate(x.date)}${x.cost>0?' • עלות ₪'+x.cost.toLocaleString():''}</div></div><div style="text-align:left"><div class="li-amount pos">₪${x.amount.toLocaleString()}</div>${x.cost>0?'<div style="font-size:11px;color:var(--gray-400)">נטו ₪'+net.toLocaleString()+'</div>':''}</div></div>`; }).join(''); }
+
+// CAR
+function renderCar(){ const u=cu(); if(!u)return; document.getElementById('car-title').textContent=u.make+' '+u.model; document.getElementById('cs-plate').textContent=u.plate; document.getElementById('cs-year').textContent=u.year; document.getElementById('cs-engine').textContent=u.engine; document.getElementById('cs-km').textContent=u.km.toLocaleString(); document.getElementById('car-km-input').value=u.km;
+  const oil=OIL_DB[u.make]||DEFAULT_OIL; document.getElementById('oil-info').innerHTML=`<div class="data-row"><span class="dr-key"><i class="ti ti-droplet"></i> סוג שמן</span><span class="dr-val">${oil.oil}</span></div><div class="data-row"><span class="dr-key"><i class="ti ti-flask"></i> כמות</span><span class="dr-val">${oil.capacity}</span></div><div class="data-row"><span class="dr-key"><i class="ti ti-refresh"></i> תדירות</span><span class="dr-val">${oil.interval}</span></div><div class="data-row"><span class="dr-key"><i class="ti ti-filter"></i> מסנן</span><span class="dr-val">${oil.filter}</span></div><div class="alert info" style="margin-top:12px;margin-bottom:0"><i class="ti ti-info-circle"></i><div><div class="a-sub">מבוסס על דגם הרכב. ודא מול ספר הרכב או מוסך מורשה</div></div></div>`;
+  const docs=[{label:'רישיון רכב (טסט)',icon:'ti-license',exp:u.testExpiry},{label:'ביטוח חובה',icon:'ti-shield-check',exp:u.insExpiry},{label:'ביטוח מקיף',icon:'ti-shield',exp:u.makifExpiry}]; document.getElementById('car-docs').innerHTML=docs.map(d=>{ if(!d.exp)return `<div class="list-item"><div class="li-icon"><i class="ti ${d.icon}"></i></div><div class="li-body"><div class="li-title">${d.label}</div><div class="li-meta">לא הועלה</div></div><span class="badge gray">—</span></div>`; const days=daysUntil(d.exp); const cls=days<0?'amber':days<30?'amber':'green'; const badge=days<0?'<span class="badge red">פג</span>':days<30?'<span class="badge amber">'+days+' ימים</span>':'<span class="badge green">תקין</span>'; return `<div class="list-item"><div class="li-icon ${days<30?'amber':'green'}"><i class="ti ${d.icon}"></i></div><div class="li-body"><div class="li-title">${d.label}</div><div class="li-meta">עד ${formatDate(d.exp)}</div></div>${badge}</div>`; }).join('');
+  const sv=u.serviceHistory||[]; document.getElementById('car-services').innerHTML=sv.length===0?'<div class="empty-state"><i class="ti ti-tool"></i><p>אין היסטוריה</p></div>':sv.map(s=>`<div class="list-item"><div class="li-icon purple"><i class="ti ti-tool"></i></div><div class="li-body"><div class="li-title">${s.type}</div><div class="li-meta">${formatDate(s.date)} • ${(s.km||0).toLocaleString()} ק"מ</div></div>${s.cost?'<div class="li-amount neg">₪'+s.cost.toLocaleString()+'</div>':''}</div>`).join(''); }
+function updateKm(){ const nk=parseInt(v('car-km-input')); const u=cu(); if(!nk||nk<u.km){toast('ק"מ לא תקין');return;} const delta=nk-u.km; u.km=nk; u.kmHistory=u.kmHistory||[]; u.kmHistory.unshift({date:today(),km:nk,delta}); saveUser(u); toast('ק"מ עודכן ✓'); renderCar(); renderHome(); }
+function openServiceModal(){ document.getElementById('ms-date').value=today(); const u=cu(); document.getElementById('ms-km').value=u.km; openModal('modal-service'); }
+function saveService(){ const type=document.getElementById('ms-type').value,date=v('ms-date'),km=parseInt(v('ms-km')),cost=parseFloat(v('ms-cost'))||0; if(!date||!km){toast('מלא תאריך וק"מ');return;} const u=cu(); u.serviceHistory=u.serviceHistory||[]; u.serviceHistory.unshift({type,date,km,cost}); if(type.includes('שמן')){u.lastService=date;u.serviceKm=km;u.nextServiceKm=km+10000;} if(type==='טסט שנתי')u.testExpiry=nextMonths(12,date); saveUser(u); closeModal('modal-service'); toast('טיפול נשמר ✓'); renderCar(); renderHome(); }
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('active');}));
+function showProcessing(m){document.getElementById('processing-msg').textContent=m||'טוען...';document.getElementById('processing').classList.add('active');}
+function hideProcessing(){document.getElementById('processing').classList.remove('active');}
+let toastTimer; function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+
+// UTILS
+function v(id){return (document.getElementById(id)||{}).value||'';}
+function today(){return new Date().toISOString().split('T')[0];}
+function nextMonths(n,from){const d=from?new Date(from):new Date();d.setMonth(d.getMonth()+n);return d.toISOString().split('T')[0];}
+function monthsAgo(n){const d=new Date();d.setMonth(d.getMonth()-n);return d.toISOString().split('T')[0];}
+function daysUntil(s){if(!s)return 999;return Math.floor((new Date(s)-new Date())/86400000);}
+function formatDate(s){if(!s)return'—';return new Date(s).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'2-digit'});}
+function fmtTime(d){return pad(d.getHours())+':'+pad(d.getMinutes());}
+function pad(n){return String(n).padStart(2,'0');}
+function genPlate(){const n=()=>Math.floor(10+Math.random()*90);return n()+'-'+n()+n()+'-'+n();}
+
+(function init(){ const s=loadState(); if(s.currentUser&&s.users&&s.users[s.currentUser])loadUser(s.currentUser); })();
+</script>
+</body>
+</html>
